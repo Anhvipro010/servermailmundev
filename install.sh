@@ -1418,7 +1418,8 @@ Install_Main(){
     # Check_Port
     LXC_install_tips
 
-    Get_Pack_Manager    if [ "$PM" == "yum" ]; then
+    Get_Pack_Manager
+	if [ "$PM" == "yum" ]; then
         Install_RPM_Pack
     else
         Install_Deb_Pack
