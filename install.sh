@@ -1380,6 +1380,28 @@ EOF
         echo ""
     fi
 
+    # --- TỰ ĐỘNG BUILD FRONTEND VỚI TIẾNG VIỆT ---
+    echo -e ""
+    echo -e "🔨 Đang build frontend với tiếng Việt..."
+    cd /opt/servermailmundev/core/frontend
+    npm install
+    npm run build
+    if [ -d "dist" ]; then
+        echo -e "✅ Build frontend thành công!"
+        FRONTEND_CONTAINER=$(docker ps --format '{{.Names}}' | grep -E "nginx|frontend|web" | head -1)
+        if [ ! -z "$FRONTEND_CONTAINER" ]; then
+            echo -e "📦 Copy file build vào container: $FRONTEND_CONTAINER"
+            docker cp dist/. $FRONTEND_CONTAINER:/usr/share/nginx/html/
+            docker restart $FRONTEND_CONTAINER
+            echo -e "✅ Đã copy và restart container!"
+        else
+            echo -e "⚠️ Không tìm thấy container frontend, copy thủ công sau."
+        fi
+    else
+        echo -e "❌ Build frontend thất bại! Kiểm tra log để sửa."
+    fi
+    # --- KẾT THÚC ---
+
     # echo -e "Initialize the data..."
     # sleep 5
     # Init_Billionmail
@@ -1396,8 +1418,7 @@ Install_Main(){
     # Check_Port
     LXC_install_tips
 
-    Get_Pack_Manager
-    if [ "$PM" == "yum" ]; then
+    Get_Pack_Manager    if [ "$PM" == "yum" ]; then
         Install_RPM_Pack
     else
         Install_Deb_Pack
